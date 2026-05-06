@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phishing & Malware Detection Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <header class="header">
+        <h1>Phishing & Malware Detection Dashboard</h1>
+        <p>Analyze suspicious email content and review model confidence, explanation, and highlighted tokens.</p>
+    </header>
+
+    <main class="container">
+        <section class="input-section">
+            <h2>Input</h2>
+
+            <label for="emailSubject">Email Subject</label>
+            <input type="text" id="emailSubject" placeholder="Enter email subject" />
+
+            <label for="emailSender">Sender</label>
+            <input type="text" id="emailSender" placeholder="Enter sender email" />
+
+            <label for="emailText">Email Body</label>
+            <textarea id="emailText" rows="14" placeholder="Paste suspicious email content here..."></textarea>
+
+            <button id="analyzeBtn">Analyze Email</button>
+        </section>
+
+        <section class="output-section">
+            <h2>Analysis Result</h2>
+
+            <div id="resultBox" class="hidden">
+                <div id="scoreBox" class="score-box">
+                    <strong>Prediction:</strong>
+                    <span id="predictionLabel">-</span>
+                    <br />
+                    <strong>Confidence:</strong>
+                    <span id="predictionScore">-</span>
+                </div>
+
+                <div class="explanation-box">
+                    <strong>Explanation</strong>
+                    <p id="explanationText" style="margin-top: 0.35rem;"></p>
+                </div>
+
+                <div class="tokens-box">
+                    <strong>Suspicious Tokens</strong>
+                    <div id="tokensList" style="margin-top: 0.5rem;"></div>
+                </div>
+
+                <div class="metrics-box">
+                    <strong>Quick Metrics</strong>
+                    <div class="dashboard-row">
+                        <div class="dashboard-pill">
+                            Risk Label: <span id="metricLabel">-</span>
+                        </div>
+                        <div class="dashboard-pill">
+                            Score: <span id="metricScore">-</span>
+                        </div>
+                        <div class="dashboard-pill">
+                            Tokens: <span id="metricTokens">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-box">
+                    <strong>Highlighted Email Text</strong>
+                    <div id="highlightedText"></div>
+                </div>
+            </div>
+
+            <div id="errorBox" class="score-box hidden">
+                <span id="errorMessage"></span>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        Flask-powered phishing detection interface
+    </footer>
+
+    <script>
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const emailSubject = document.getElementById("emailSubject");
+        const emailSender = document.getElementById("emailSender");
+        const emailText = document.getElementById("emailText");
+
+        const resultBox = document.getElementById("resultBox");
+        const errorBox = document.getElementById("errorBox");
+        const errorMessage = document.getElementById("errorMessage");
+
+        const predictionLabel = document.getElementById("predictionLabel");
+        const predictionScore = document.getElementById("predictionScore");
+        const explanationText = document.getElementById("explanationText");
+        const tokensList = document.getElementById("tokensList");
+        const highlightedText = document.getElementById("highlightedText");
+        const scoreBox = document.getElementById("scoreBox");
+
+        const metricLabel = document.getElementById("metricLabel");
+        const metricScore = document.getElementById("metricScore");
+        const metricTokens = document.getElementById("metricTokens");
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function highlightTokens(text, tokens) {
+            let safeText = escapeHtml(text);
+
+            tokens.forEach(token => {
+                const escapedToken = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const regex = new RegExp(`\\b(${escapedToken})\\b`, "gi");
+                safeText = safeText.replace(regex, '<span class="token-suspicious">$1</span>');
+            });
+
+            return safeText.replace(/\n/g, "<br>");
+        }
+
+        analyzeBtn.addEventListener("click", async () => {
+            const combinedText = `
+Subject: ${emailSubject.value}
+Sender: ${emailSender.value}
+Body: ${emailText.value}
+            `.trim();
+
+            resultBox.classList.add("hidden");
+            errorBox.classList.add("hidden");
+
+            if (!emailText.value.trim()) {
+                errorMessage.textContent = "Please enter email body text before analyzing.";
+                errorBox.classList.remove("hidden");
+                return;
+            }
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = "Analyzing...";
+
+            try {
+                const response = await fetch("/analyze", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ text: combinedText })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Something went wrong.");
+                }
+
+                const label = data.label || "-";
+                const scorePercent = `${((data.score || 0) * 100).toFixed(2)}%`;
+                const tokens = Array.isArray(data.suspiciousTokens) ? data.suspiciousTokens : [];
+
+                predictionLabel.textContent = label;
+                predictionScore.textContent = scorePercent;
+                explanationText.textContent = data.explanation || "No explanation available.";
+
+                metricLabel.textContent = label;
+                metricScore.textContent = scorePercent;
+                metricTokens.textContent = tokens.length;
+
+                scoreBox.classList.remove("score-safe", "score-risky");
+                if (label.toLowerCase() === "phishing") {
+                    scoreBox.classList.add("score-risky");
+                } else {
+                    scoreBox.classList.add("score-safe");
+                }
+
+                tokensList.innerHTML = tokens.length
+                    ? tokens.map(token => `<span class="token-suspicious">${escapeHtml(token)}</span>`).join(" ")
+                    : `<span class="token-safe">No suspicious tokens found</span>`;
+
+                highlightedText.innerHTML = highlightTokens(combinedText, tokens);
+
+                resultBox.classList.remove("hidden");
+            } catch (error) {
+                errorMessage.textContent = error.message;
+                errorBox.classList.remove("hidden");
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = "Analyze Email";
+            }
+        });
+    </script>
+</body>
+
+</html>

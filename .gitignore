@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+get-pip.py
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# VS Code
+.vscode/
+
+# Project Specific
+models/
+Datasets/
+Research paper/
+SS/
+python-manager-26.1.msix
+python-manager-extracted/
+python.zip
+python_embed/
+scratch/
+node_modules/
+Antigravity/
+Project Files/Antigravity/
+
+# OS/Temp files
+.DS_Store
+Thumbs.db
+~$*.docx
+*.docx
+*.tmp
+*.log
+*.pdf
+.ignore

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>PhishGuard AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <header class="header">
+        <h1>PhishGuard AI</h1>
+        <p>Smart email analysis for detecting phishing attempts, suspicious links, and risky language.</p>
+    </header>
+
+    <main class="container">
+        <section class="input-section">
+            <h2>Paste Email Content</h2>
+
+            <label for="emailSubject">Subject</label>
+            <input id="emailSubject" type="text" placeholder="Enter email subject" />
+
+            <label for="emailBody">Body</label>
+            <textarea id="emailBody" rows="10" placeholder="Paste the full email body here..."></textarea>
+
+            <label for="emailUrls">Embedded URLs (optional)</label>
+            <textarea id="emailUrls" rows="3" placeholder="Paste URLs, separated by spaces or new lines"></textarea>
+
+            <button id="analyzeBtn">Analyze Email</button>
+        </section>
+
+        <section class="output-section">
+            <h2>Analysis Result</h2>
+
+            <div id="scoreBox" class="score-box hidden">
+                <p><strong>Phishing score:</strong> <span id="scoreValue">–</span>%</p>
+                <p><strong>Prediction:</strong> <span id="labelValue">–</span></p>
+
+                <div class="dashboard-row">
+                    <div class="dashboard-pill">
+                        Characters marked suspicious: <span id="suspiciousCharsCount">0</span>
+                    </div>
+                    <div class="dashboard-pill">
+                        Suspicious characters %: <span id="suspiciousCharsPercent">0</span>%
+                    </div>
+                    <div class="dashboard-pill">
+                        Non‑genuine score: <span id="nonGenuinePercent">0</span>%
+                    </div>
+                </div>
+            </div>
+
+            <div id="explanationBox" class="explanation-box hidden">
+                <h3>Why this decision?</h3>
+                <p id="explanationText">
+                    The model will highlight suspicious keywords, phrases, and URLs here.
+                </p>
+            </div>
+
+            <div id="tokensBox" class="tokens-box hidden">
+                <h3>Highlighted suspicious tokens</h3>
+                <div id="highlightedText"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Built for AI + Cyber Security project – uses NLP, TF‑IDF & Transformer‑based models on the backend.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

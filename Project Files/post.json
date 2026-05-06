@@ -1,0 +1,10 @@
+{
+    "label": "phishing",
+    "score": 0.87,
+    "suspiciousTokens": [
+        "verify",
+        "password",
+        "click"
+    ],
+    "explanation": "High TF‑IDF weights for 'verify', 'password' and malicious URL pattern."
+}
